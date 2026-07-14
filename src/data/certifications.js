@@ -1,0 +1,58 @@
+// src/data/certifications.js
+
+export const certifications = [
+  {
+    id: 1,
+    name: 'Google UX Design Certificate',
+    issuer: 'Google',
+    date: '2024',
+    credentialUrl: '#',
+    color: '#4285F4',
+    icon: '🎓',
+  },
+  {
+    id: 2,
+    name: 'Interaction Design Foundation',
+    issuer: 'IxDF',
+    date: '2023',
+    credentialUrl: '#',
+    color: '#6C63FF',
+    icon: '✦',
+  },
+  {
+    id: 3,
+    name: 'Meta Front-End Developer',
+    issuer: 'Meta',
+    date: '2023',
+    credentialUrl: '#',
+    color: '#0081FB',
+    icon: '◈',
+  },
+  {
+    id: 4,
+    name: 'AWS Cloud Practitioner',
+    issuer: 'Amazon',
+    date: '2022',
+    credentialUrl: '#',
+    color: '#FF9900',
+    icon: '☁',
+  },
+  {
+    id: 5,
+    name: 'Figma Professional',
+    issuer: 'Figma',
+    date: '2022',
+    credentialUrl: '#',
+    color: '#A259FF',
+    icon: '◆',
+  },
+  {
+    id: 6,
+    name: 'Accessibility (WCAG 2.1)',
+    issuer: 'W3C',
+    date: '2021',
+    credentialUrl: '#',
+    color: '#10B981',
+    icon: '♿',
+  },
+];

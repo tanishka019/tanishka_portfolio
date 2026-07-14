@@ -1,0 +1,269 @@
+/* ═══════════════════════════════════════════════════════════
+   Minecraft-themed Portfolio — Global Styles
+   Accent: #44DFFF (diamond blue)  |  Secondary: #5CDB6F (grass)
+   ═══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── CSS Variables ────────────────────────────────────────── */
+:root {
+  --color-bg:        #0c0c0c;
+  --color-card:      #161616;
+  --color-primary:   #44DFFF;   /* diamond blue */
+  --color-secondary: #5CDB6F;   /* grass green  */
+  --color-gold:      #FFAC1C;
+  --color-tnt:       #FF4444;
+  --color-text:      #E8E8E8;
+  --color-muted:     #7A7A7A;
+}
+
+/* ── Reset ────────────────────────────────────────────────── */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: auto; } /* Lenis handles smooth scroll */
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  cursor: none;
+  /* Subtle pixel grid pattern for Minecraft feel */
+  background-image:
+    linear-gradient(rgba(68,223,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(68,223,255,0.015) 1px, transparent 1px);
+  background-size: 32px 32px; /* Minecraft block grid = 32px */
+}
+
+/* ── Minecraft pixel font for headings ───────────────────── */
+h1, h2, h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  image-rendering: pixelated;
+}
+
+h4, h5, h6 {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* ── Custom Scrollbar — diamond blue ─────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0c0c0c; }
+::-webkit-scrollbar-thumb {
+  background: rgba(68, 223, 255, 0.4);
+  border-radius: 0;           /* square, like Minecraft */
+}
+::-webkit-scrollbar-thumb:hover { background: #44DFFF; }
+
+/* ── Text Selection ──────────────────────────────────────── */
+::selection {
+  background: rgba(68, 223, 255, 0.35);
+  color: #000;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UTILITY CLASSES
+   ═══════════════════════════════════════════════════════════ */
+@layer utilities {
+
+  /* Glass — tinted diamond blue */
+  .glass {
+    background: rgba(68, 223, 255, 0.04);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(68, 223, 255, 0.10);
+  }
+  .glass-strong {
+    background: rgba(68, 223, 255, 0.08);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid rgba(68, 223, 255, 0.15);
+  }
+
+  /* Minecraft block style (square, inset shadow) */
+  .mc-block {
+    border-radius: 0 !important;
+    box-shadow:
+      inset -3px -3px 0 0 rgba(0,0,0,0.5),
+      inset 3px 3px 0 0 rgba(255,255,255,0.12);
+  }
+
+  /* Diamond gradient text */
+  .gradient-text {
+    background: linear-gradient(135deg, #44DFFF 0%, #5CDB6F 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Gold gradient text */
+  .gold-text {
+    background: linear-gradient(135deg, #FFAC1C 0%, #FFD700 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Glow text effect — diamond */
+  .text-glow {
+    text-shadow:
+      0 0 20px rgba(68,223,255,0.6),
+      0 0 60px rgba(68,223,255,0.3),
+      0 0 100px rgba(68,223,255,0.15);
+  }
+
+  /* Minecraft XP bar (green progress) */
+  .xp-bar {
+    height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 0;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.6);
+    box-shadow: inset 0 2px 0 rgba(0,0,0,0.4);
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #5CDB6F 0%, #17DD62 100%);
+    box-shadow: 0 0 8px rgba(92,219,111,0.6);
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border-right: 2px solid rgba(255,255,255,0.3);
+  }
+  .xp-fill-diamond {
+    background: linear-gradient(90deg, #44DFFF 0%, #00BFFF 100%);
+    box-shadow: 0 0 8px rgba(68,223,255,0.6);
+  }
+
+  /* Section container */
+  .container-custom {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  /* Section heading style */
+  .section-heading {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(16px, 2.5vw, 28px);
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+
+  /* Minecraft inventory slot */
+  .inv-slot {
+    background: #1a1a1a;
+    border: 2px solid #333;
+    box-shadow:
+      inset 2px 2px 0 0 rgba(0,0,0,0.8),
+      inset -2px -2px 0 0 rgba(255,255,255,0.08);
+    border-radius: 0;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .inv-slot:hover {
+    background: #222;
+    border-color: #44DFFF;
+    box-shadow:
+      inset 2px 2px 0 0 rgba(0,0,0,0.6),
+      inset -2px -2px 0 0 rgba(68,223,255,0.2),
+      0 0 12px rgba(68,223,255,0.3);
+  }
+
+  /* Pixel font utility */
+  .font-pixel { font-family: 'VT323', monospace; }
+  .font-mc    { font-family: 'Press Start 2P', monospace; }
+
+  /* Minecraft-style divider (grass stripe) */
+  .mc-divider {
+    height: 4px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      #5CDB6F 20%,
+      #44DFFF 50%,
+      #5CDB6F 80%,
+      transparent 100%
+    );
+    border: none;
+    opacity: 0.5;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MINECRAFT BUTTON COMPONENT
+   ═══════════════════════════════════════════════════════════ */
+@layer components {
+
+  .btn-mc {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    padding: 10px 20px;
+    border-radius: 0;
+    border: 2px solid;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.08s;
+    image-rendering: pixelated;
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
+
+  .btn-mc-primary {
+    background: #1a6b1a;
+    border-color: #5CDB6F;
+    color: #fff;
+    box-shadow:
+      inset -3px -3px 0 0 rgba(0,0,0,0.6),
+      inset 3px 3px 0 0 rgba(255,255,255,0.15),
+      0 0 20px rgba(92,219,111,0.2);
+  }
+  .btn-mc-primary:hover {
+    background: #24962a;
+    box-shadow:
+      inset -3px -3px 0 0 rgba(0,0,0,0.5),
+      inset 3px 3px 0 0 rgba(255,255,255,0.2),
+      0 0 30px rgba(92,219,111,0.4);
+  }
+  .btn-mc-primary:active {
+    box-shadow: inset 3px 3px 0 0 rgba(0,0,0,0.5);
+    transform: translate(2px, 2px);
+  }
+
+  .btn-mc-diamond {
+    background: #0d4a5c;
+    border-color: #44DFFF;
+    color: #44DFFF;
+    box-shadow:
+      inset -3px -3px 0 0 rgba(0,0,0,0.6),
+      inset 3px 3px 0 0 rgba(255,255,255,0.1),
+      0 0 20px rgba(68,223,255,0.2);
+  }
+  .btn-mc-diamond:hover {
+    background: #125070;
+    box-shadow:
+      inset -3px -3px 0 0 rgba(0,0,0,0.5),
+      inset 3px 3px 0 0 rgba(255,255,255,0.15),
+      0 0 30px rgba(68,223,255,0.4);
+  }
+  .btn-mc-diamond:active {
+    box-shadow: inset 3px 3px 0 0 rgba(0,0,0,0.5);
+    transform: translate(2px, 2px);
+  }
+}
+
+/* ── Pixel cursor (crosshair) ────────────────────────────── */
+* { cursor: none; }
