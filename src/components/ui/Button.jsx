@@ -30,7 +30,7 @@ export default function Button({
   };
 
   const classes = cn(
-    'relative inline-flex items-center gap-2 rounded-full font-medium transition-all duration-300 overflow-hidden cursor-none select-none',
+    'relative inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-300 overflow-hidden md:cursor-none select-none',
     variants[variant],
     sizeClasses[size],
     className

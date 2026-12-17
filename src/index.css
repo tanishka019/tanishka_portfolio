@@ -24,7 +24,17 @@
 /* ── Reset ────────────────────────────────────────────────── */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-html { scroll-behavior: auto; } /* Lenis handles smooth scroll */
+/* ── Hide native scrollbar (replaced by custom side ruler) ── */
+html {
+  scroll-behavior: auto; /* Lenis handles smooth scroll */
+  scrollbar-width: none;
+  overflow-x: hidden;
+}
+html::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+  display: none;
+}
 
 body {
   background-color: var(--color-bg);
@@ -33,7 +43,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  cursor: none;
   /* Subtle pixel grid pattern for Minecraft feel */
   background-image:
     linear-gradient(rgba(68,223,255,0.015) 1px, transparent 1px),
@@ -55,15 +64,6 @@ h4, h5, h6 {
   font-weight: 700;
   line-height: 1.2;
 }
-
-/* ── Custom Scrollbar — diamond blue ─────────────────────── */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #0c0c0c; }
-::-webkit-scrollbar-thumb {
-  background: rgba(68, 223, 255, 0.4);
-  border-radius: 0;           /* square, like Minecraft */
-}
-::-webkit-scrollbar-thumb:hover { background: #44DFFF; }
 
 /* ── Text Selection ──────────────────────────────────────── */
 ::selection {
@@ -143,14 +143,12 @@ h4, h5, h6 {
     box-shadow: 0 0 8px rgba(68,223,255,0.6);
   }
 
-  /* Section container */
-  .container-custom {
-    max-width: 1200px;
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+  /* Section vertical spacing */
+  .section-padding {
+    @apply py-16 md:py-24;
   }
+
+  /* Section container moved to components layer below */
 
   /* Section heading style */
   .section-heading {
@@ -207,6 +205,14 @@ h4, h5, h6 {
    MINECRAFT BUTTON COMPONENT
    ═══════════════════════════════════════════════════════════ */
 @layer components {
+
+  .container-custom {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
 
   .btn-mc {
     font-family: 'Press Start 2P', monospace;
@@ -265,5 +271,7 @@ h4, h5, h6 {
   }
 }
 
-/* ── Pixel cursor (crosshair) ────────────────────────────── */
-* { cursor: none; }
+/* ── Pixel cursor (desktop fine pointer only) ───────────── */
+@media (pointer: fine) {
+  * { cursor: none; }
+}

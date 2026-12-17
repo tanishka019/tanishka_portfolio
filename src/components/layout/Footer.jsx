@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import { FiGithub, FiLinkedin, FiDribbble, FiArrowUp, FiMail } from 'react-icons/fi';
 
 const socials = [
-  { icon: FiGithub, href: 'https://github.com/', label: 'GitHub' },
+  { icon: FiGithub, href: 'https://github.com/tanishka019', label: 'GitHub' },
   { icon: FiLinkedin, href: 'https://linkedin.com/in/', label: 'LinkedIn' },
   { icon: FiDribbble, href: 'https://dribbble.com/', label: 'Dribbble' },
-  { icon: FiMail, href: 'mailto:tanishka@example.com', label: 'Email' },
+  { icon: FiMail, href: 'mailto:57.tanishkadhanudharmi@gmail.com', label: 'Email' },
 ];
 
 export default function Footer() {
@@ -19,7 +19,7 @@ export default function Footer() {
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] rounded-full bg-primary/5 blur-3xl" />
       </div>
 
-      <div className="container-custom py-12 relative z-10">
+      <div className="container-custom pt-12 pb-20 md:py-12 relative z-10">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           {/* Brand */}
           <div className="text-center md:text-left">

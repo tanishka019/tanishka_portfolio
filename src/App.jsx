@@ -17,11 +17,9 @@ import Hero from './sections/Hero';
 import About from './sections/About';
 import Projects from './sections/Projects';
 import Skills from './sections/Skills';
-import Testimonials from './sections/Testimonials';
-import Certifications from './sections/Certifications';
+import Experience from './sections/Experience';
 import Contact from './sections/Contact';
 // CaseStudies ("My UX Design Process") — REMOVED
-// Experience ("Where I've Made An Impact") — REMOVED
 
 /* ── Marquee content ────────────────────────────────────────── */
 const STRIP_1 = ['⛏ CRAFT', '🌿 BUILD', '💎 DESIGN', '🌍 EXPLORE', '⚡ CREATE', '🏆 LEVEL UP', '🎮 PLAY', '🔷 IMAGINE'];
@@ -76,8 +74,7 @@ export default function App() {
         <MarqueeStrip words={STRIP_3} speed={30} direction="left"  color="#FFAC1C" border="rgba(255,172,28,0.15)"  bg="rgba(255,172,28,0.04)" />
 
         <Skills />
-        <Testimonials />
-        <Certifications />
+        <Experience />
         <Contact />
       </main>
 

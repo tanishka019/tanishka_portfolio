@@ -44,7 +44,7 @@ export default function Hero() {
     <section
       id="home"
       ref={sectionRef}
-      className="relative min-h-screen overflow-hidden bg-[#0c0c0c]"
+      className="relative min-h-[100dvh] overflow-hidden bg-[#0c0c0c]"
       aria-label="Hero — Tanishka Dhanudharmi"
     >
       {/* ══ PAINT REVEAL — full viewport ═══════════════════════ */}
@@ -236,7 +236,7 @@ export default function Hero() {
             style={{
               WebkitTextStroke: cursorPos
                 ? '1.5px #5CDB6F'
-                : '1px rgba(255,255,255,0.22)',
+                : '1px rgba(255,255,255,0.38)',
               color: 'transparent',
               display: 'block',
               transition: 'all 0.35s ease',

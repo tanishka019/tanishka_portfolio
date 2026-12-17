@@ -1,323 +1,170 @@
-// src/sections/Projects.jsx — Minecraft 3D Card Edition + Enhanced Animations
-import { useRef, useState } from 'react';
-import { motion, AnimatePresence, useInView } from 'framer-motion';
-import { FiExternalLink, FiGithub, FiBookOpen } from 'react-icons/fi';
+// src/sections/Projects.jsx — Minimal Cave Strata + Live Website Previews
+import { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FiArrowUpRight, FiArrowRight, FiGlobe, FiMonitor } from 'react-icons/fi';
 import { projects } from '../data/projects';
 import ProjectModal from '../modals/ProjectModal';
-import { CardContainer, CardBody, CardItem } from '../components/ui/3d-card-effect';
+import { PixelOreBlockIcon, PixelCaveEdge } from '../components/ui/MinecraftIcons';
 
-/* ── Unsplash images per project ───────────────────── */
-const PROJECT_IMAGES = [
-  'https://images.unsplash.com/photo-1555774698-0b77e0d5fac6?q=80&w=800&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1547658719-da2b51169166?q=80&w=800&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?q=80&w=800&auto=format&fit=crop',
-];
+const PREVIEW_W = 1280;
+const PREVIEW_H = 800;
 
-/* ── Minecraft material colors per project ─────────── */
-const MC_COLORS = {
-  '#6C63FF': { border: '#44DFFF', glow: 'rgba(68,223,255,0.3)',  label: '💎 Diamond',  bg: 'rgba(68,223,255,0.06)'  },
-  '#10B981': { border: '#5CDB6F', glow: 'rgba(92,219,111,0.3)',  label: '🌿 Emerald',  bg: 'rgba(92,219,111,0.06)'  },
-  '#F59E0B': { border: '#FFAC1C', glow: 'rgba(255,172,28,0.3)',  label: '⭐ Gold',     bg: 'rgba(255,172,28,0.06)'  },
-  '#EC4899': { border: '#FF4444', glow: 'rgba(255,68,68,0.25)',  label: '💥 Redstone', bg: 'rgba(255,68,68,0.06)'   },
-};
+/* Scaled desktop iframe preview (1280x800) with crisp fallback poster underneath */
+function WebsitePreviewStage({ project, showLiveEmbed, onOpenModal }) {
+  const containerRef = useRef(null);
+  const [scale, setScale]       = useState(0.4);
+  const [loaded, setLoaded]     = useState(false);
+  const [reachable, setReachable] = useState(false);
 
-/* ── Floating diamond particle ──────────────────────── */
-function FloatingDiamond({ x, y, delay, size = 6, color = '#44DFFF' }) {
-  return (
-    <motion.div
-      className="absolute pointer-events-none"
-      style={{
-        left: `${x}%`, top: `${y}%`,
-        width: size, height: size,
-        background: color,
-        opacity: 0,
-        rotate: 45,
-      }}
-      animate={{
-        y:       [0, -40, -80],
-        x:       [0, Math.sin(delay * 3) * 20, 0],
-        opacity: [0, 0.7, 0],
-        scale:   [1, 1.4, 0.3],
-      }}
-      transition={{ duration: 4, delay, repeat: Infinity, ease: 'easeOut' }}
-    />
-  );
-}
+  useEffect(() => {
+    setLoaded(false);
+    setReachable(false);
 
-/* ── Section header with animated letter drop-in ───── */
-function SectionTitle({ children, color = '#44DFFF', sub }) {
-  const ref    = useRef(null);
-  const inView = useInView(ref, { once: true });
+    if (!project.embeddable || !showLiveEmbed || !project.liveUrl) return;
 
-  const words = children.split(' ');
-  return (
-    <div ref={ref} className="text-center mb-16">
-      <motion.p
-        className="font-pixel text-xs mb-4"
-        style={{ color: '#5CDB6F' }}
-        initial={{ opacity: 0, y: -10 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.5 }}
+    const controller = new AbortController();
+    fetch(project.liveUrl, { mode: 'no-cors', signal: controller.signal })
+      .then(() => setReachable(true))
+      .catch(() => setReachable(false));
+
+    return () => controller.abort();
+  }, [project.id, project.embeddable, project.liveUrl, showLiveEmbed]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      if (el.clientWidth > 0) {
+        setScale(el.clientWidth / PREVIEW_W);
+      }
+    };
+    updateScale();
+
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!project.previewImage) {
+    // Ongoing projects without live URL: minimal cavern blueprint stage
+    return (
+      <div
+        onClick={onOpenModal}
+        className="relative aspect-[16/10] overflow-hidden bg-[#08090c] cursor-pointer group flex flex-col items-center justify-center px-6"
       >
-        ▶ Featured Work
-      </motion.p>
-      <h2
-        className="font-mc text-white"
-        style={{ fontSize: 'clamp(16px, 3vw, 34px)' }}
-      >
-        {words.map((word, wi) => (
-          <span key={wi} className="inline-block mr-3">
-            {word.split('').map((char, ci) => (
-              <motion.span
-                key={ci}
-                className="inline-block"
-                style={word === 'Inventory' ? { color } : {}}
-                initial={{ opacity: 0, y: 20, rotate: -5 }}
-                animate={inView ? { opacity: 1, y: 0, rotate: 0 } : {}}
-                transition={{
-                  delay: wi * 0.12 + ci * 0.04,
-                  duration: 0.4,
-                  type: 'spring',
-                  stiffness: 300,
-                  damping: 20,
-                }}
-              >
-                {char}
-              </motion.span>
-            ))}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: `radial-gradient(circle at 50% 55%, ${project.mcAccent}1a 0%, rgba(8,9,12,0.92) 68%)`,
+          }}
+        />
+        <div
+          className="absolute inset-0 opacity-[0.08] pointer-events-none"
+          style={{
+            backgroundImage:
+              `linear-gradient(${project.mcAccent} 1px, transparent 1px), linear-gradient(90deg, ${project.mcAccent} 1px, transparent 1px)`,
+            backgroundSize: '20px 20px',
+          }}
+        />
+        <div className="absolute top-0 inset-x-0 pointer-events-none">
+          <PixelCaveEdge position="top" accent={project.mcAccent} className="h-5 opacity-90" />
+        </div>
+
+        <div className="relative z-10 flex flex-col items-center text-center">
+          <div
+            className="w-14 h-14 flex items-center justify-center mb-3.5 group-hover:-translate-y-1 transition-transform duration-300"
+            style={{
+              background: '#14171f',
+              border:     `2px solid ${project.mcAccent}88`,
+              boxShadow:  `inset 2px 2px 0 rgba(0,0,0,0.85), 0 0 24px ${project.mcGlow}`,
+            }}
+          >
+            <PixelOreBlockIcon type={project.mcIcon} size={32} />
+          </div>
+          <p className="font-mc text-xs sm:text-sm text-white">{project.title}</p>
+          <p className="font-pixel text-xs sm:text-sm text-white/55 mt-1.5">
+            {project.mcPreviewLine}
+          </p>
+        </div>
+
+        <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
+          <span className="font-pixel text-xs sm:text-sm" style={{ color: project.mcAccent }}>
+            {project.mcDepth} · {project.mcBiome}
           </span>
-        ))}
-      </h2>
-      {sub && (
-        <motion.p
-          className="text-white/40 mt-4 max-w-lg mx-auto text-sm font-body"
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : {}}
-          transition={{ delay: 0.8, duration: 0.6 }}
-        >
-          {sub}
-        </motion.p>
-      )}
-      <motion.div
-        className="mc-divider mt-5 max-w-xs mx-auto"
-        initial={{ scaleX: 0 }}
-        animate={inView ? { scaleX: 1 } : {}}
-        transition={{ delay: 0.9, duration: 0.7 }}
+          <span
+            className="font-pixel text-xs px-2 py-0.5"
+            style={{
+              background: 'rgba(12,13,18,0.85)',
+              border:     `1px solid ${project.mcAccent}44`,
+              color:       project.mcAccent,
+            }}
+          >
+            {project.mcOutcomeStat}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative aspect-[16/10] w-full overflow-hidden bg-[#08090c] group"
+    >
+      {/* Crisp live-captured website screenshot (instant display + fallback) */}
+      <img
+        src={project.previewImage}
+        alt={`${project.title} live website preview`}
+        className="w-full h-full object-cover object-top"
       />
+
+      {/* Live interactive iframe when site allows embedding and is reachable */}
+      {project.embeddable && showLiveEmbed && reachable && (
+        <iframe
+          src={project.liveUrl}
+          title={`${project.title} live website`}
+          loading="lazy"
+          onLoad={() => setLoaded(true)}
+          className={`absolute top-0 left-0 border-0 bg-white transition-opacity duration-300 ${
+            loaded ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
+          style={{
+            width:           PREVIEW_W,
+            height:          PREVIEW_H,
+            transform:       `scale(${scale})`,
+            transformOrigin: 'top left',
+          }}
+        />
+      )}
+
+      {/* Quick open button on hover for snapshot-only or offline fallback */}
+      {(!project.embeddable || !showLiveEmbed || !reachable) && (
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="
+            absolute bottom-3 left-3 sm:left-auto sm:right-3 z-10
+            inline-flex items-center gap-1.5 px-3 py-1.5
+            font-pixel text-xs text-white bg-black/80 border border-white/20
+            hover:border-primary hover:text-primary transition-all
+          "
+        >
+          Visit Live Site <FiArrowUpRight size={12} />
+        </a>
+      )}
     </div>
   );
 }
 
-/* ── Individual 3D Project Card ─────────────────────── */
-function ProjectCard3D({ project, index, onClick }) {
-  const ref    = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-80px' });
-  const img    = PROJECT_IMAGES[index % PROJECT_IMAGES.length];
-  const mc     = MC_COLORS[project.color] ?? MC_COLORS['#6C63FF'];
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 60, scale: 0.92 }}
-      animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
-      transition={{
-        delay:    index * 0.15,
-        duration: 0.7,
-        ease:     [0.22, 1, 0.36, 1],
-      }}
-    >
-      <CardContainer containerClassName="py-0 w-full h-full">
-        <CardBody
-          className="relative w-full group cursor-pointer"
-          style={{
-            border:     `2px solid ${mc.border}44`,
-            background: '#0f0f0f',
-            boxShadow: `
-              inset -3px -3px 0 0 rgba(0,0,0,0.7),
-              inset 3px 3px 0 0 rgba(255,255,255,0.05),
-              0 0 0 1px rgba(0,0,0,0.8)
-            `,
-          }}
-        >
-          {/* ── Image ─────────────────────────────── */}
-          <CardItem translateZ={60} className="w-full block overflow-hidden">
-            <div className="relative w-full h-48 overflow-hidden">
-              <motion.img
-                src={img}
-                alt={project.title}
-                className="w-full h-full object-cover"
-                whileHover={{ scale: 1.08 }}
-                transition={{ duration: 0.5 }}
-              />
-              {/* Pixel grid */}
-              <div
-                className="absolute inset-0 opacity-[0.07] pointer-events-none"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(rgba(68,223,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(68,223,255,1) 1px, transparent 1px)',
-                  backgroundSize: '16px 16px',
-                }}
-              />
-              {/* Shimmer on hover */}
-              <motion.div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background: `linear-gradient(135deg, ${mc.border}18 0%, transparent 60%)`,
-                }}
-                initial={{ opacity: 0 }}
-                whileHover={{ opacity: 1 }}
-                transition={{ duration: 0.3 }}
-              />
-              {/* Category badge */}
-              <CardItem translateZ={90} className="absolute top-3 left-3">
-                <motion.span
-                  className="font-pixel text-[9px] px-2 py-1 block"
-                  style={{
-                    background: mc.bg,
-                    border:     `1px solid ${mc.border}88`,
-                    color:       mc.border,
-                    boxShadow:  'inset -2px -2px 0 rgba(0,0,0,0.5)',
-                  }}
-                  whileHover={{ scale: 1.08, boxShadow: `0 0 12px ${mc.glow}` }}
-                >
-                  {mc.label}
-                </motion.span>
-              </CardItem>
-              {/* Year */}
-              <CardItem translateZ={70} className="absolute top-3 right-3">
-                <span className="font-pixel text-[9px] text-white/40">{project.year}</span>
-              </CardItem>
-            </div>
-          </CardItem>
-
-          {/* ── Card content ─────────────────────── */}
-          <div className="p-5">
-            <CardItem translateZ={55} className="w-full">
-              <h3
-                className="font-mc text-[11px] sm:text-[13px] leading-relaxed mb-0.5"
-                style={{ color: mc.border }}
-              >
-                {project.title}
-              </h3>
-              <p className="font-pixel text-[9px] text-white/35 mb-3">{project.subtitle}</p>
-            </CardItem>
-
-            <CardItem translateZ={40} className="w-full">
-              <p className="text-white/50 text-xs leading-relaxed line-clamp-2 font-body mb-4">
-                {project.description}
-              </p>
-            </CardItem>
-
-            {/* Tags */}
-            <CardItem translateZ={35} className="w-full">
-              <div className="flex flex-wrap gap-1.5 mb-5">
-                {project.tags.slice(0, 3).map((tag) => (
-                  <motion.span
-                    key={tag}
-                    className="font-pixel text-[9px] px-2 py-0.5"
-                    style={{
-                      background: 'rgba(255,255,255,0.04)',
-                      border:     '1px solid rgba(255,255,255,0.09)',
-                      color:      'rgba(255,255,255,0.40)',
-                      boxShadow:  'inset -1px -1px 0 rgba(0,0,0,0.4)',
-                    }}
-                    whileHover={{ color: mc.border, borderColor: `${mc.border}55` }}
-                  >
-                    {tag}
-                  </motion.span>
-                ))}
-              </div>
-            </CardItem>
-
-            {/* XP bar */}
-            <CardItem translateZ={30} className="w-full mb-5">
-              <div className="flex items-center gap-2">
-                <span className="font-pixel text-[9px] text-white/25 shrink-0">XP</span>
-                <div className="xp-bar flex-1">
-                  <motion.div
-                    className="xp-fill"
-                    initial={{ width: 0 }}
-                    animate={inView ? { width: `${60 + (index * 12) % 40}%` } : {}}
-                    transition={{ delay: index * 0.15 + 0.5, duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </div>
-                <span className="font-pixel text-[9px] shrink-0" style={{ color: mc.border }}>
-                  LVL {index + 1}
-                </span>
-              </div>
-            </CardItem>
-
-            {/* Buttons */}
-            <div className="flex items-center justify-between">
-              <CardItem translateZ={20} className="flex gap-2">
-                {[
-                  { icon: FiExternalLink, label: 'Live', href: project.liveUrl },
-                  { icon: FiGithub,       label: 'Git',  href: project.githubUrl },
-                ].map(({ icon: Icon, label, href }) => (
-                  <motion.button
-                    key={label}
-                    onClick={(e) => { e.stopPropagation(); window.open(href, '_blank'); }}
-                    className="flex items-center gap-1 font-pixel text-[9px] px-2 py-1.5"
-                    style={{
-                      background: 'rgba(255,255,255,0.04)',
-                      border:     '1px solid rgba(255,255,255,0.09)',
-                      color:      'rgba(255,255,255,0.40)',
-                      boxShadow:  'inset -1px -1px 0 rgba(0,0,0,0.5)',
-                    }}
-                    whileHover={{
-                      background: 'rgba(255,255,255,0.08)',
-                      color: '#fff',
-                      y: -1,
-                    }}
-                    whileTap={{ scale: 0.95, y: 1 }}
-                  >
-                    <Icon size={10} /> {label}
-                  </motion.button>
-                ))}
-              </CardItem>
-
-              <CardItem translateZ={20}>
-                <motion.button
-                  onClick={(e) => { e.stopPropagation(); onClick(project); }}
-                  className="flex items-center gap-1 font-pixel text-[9px] px-3 py-1.5"
-                  style={{
-                    background: mc.bg,
-                    border:     `1px solid ${mc.border}55`,
-                    color:       mc.border,
-                    boxShadow:  `inset -2px -2px 0 rgba(0,0,0,0.5), inset 2px 2px 0 rgba(255,255,255,0.08)`,
-                  }}
-                  whileHover={{
-                    boxShadow: `inset -2px -2px 0 rgba(0,0,0,0.5), 0 0 16px ${mc.glow}`,
-                    scale: 1.05,
-                  }}
-                  whileTap={{ scale: 0.95, x: 2, y: 2, boxShadow: 'inset 2px 2px 0 rgba(0,0,0,0.5)' }}
-                >
-                  <FiBookOpen size={10} /> Study ▶
-                </motion.button>
-              </CardItem>
-            </div>
-          </div>
-
-          {/* Hover border glow */}
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            initial={{ opacity: 0 }}
-            whileHover={{ opacity: 1 }}
-            transition={{ duration: 0.25 }}
-            style={{
-              boxShadow: `inset 0 0 0 1px ${mc.border}44, 0 0 35px ${mc.glow}`,
-            }}
-          />
-        </CardBody>
-      </CardContainer>
-    </motion.div>
-  );
-}
-
-/* ═══ Main Projects Section ════════════════════════ */
 export default function Projects() {
+  const [activeId, setActiveId]               = useState(projects[0].id);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [showLiveEmbed, setShowLiveEmbed]     = useState(true);
+
+  const active = projects.find((p) => p.id === activeId) ?? projects[0];
+  const accent = active.mcAccent;
 
   return (
     <section
@@ -325,70 +172,240 @@ export default function Projects() {
       className="section-padding relative overflow-hidden"
       aria-label="Projects section"
     >
-      {/* Floating diamond particles */}
-      {[
-        { x: 5,  y: 25, delay: 0,   size: 5,  color: '#44DFFF' },
-        { x: 92, y: 10, delay: 1.2, size: 7,  color: '#5CDB6F' },
-        { x: 48, y: 60, delay: 0.6, size: 4,  color: '#FFAC1C' },
-        { x: 80, y: 80, delay: 2.1, size: 6,  color: '#44DFFF' },
-        { x: 15, y: 70, delay: 1.7, size: 5,  color: '#FF4444' },
-        { x: 65, y: 30, delay: 0.3, size: 8,  color: '#5CDB6F' },
-        { x: 35, y: 90, delay: 2.8, size: 4,  color: '#44DFFF' },
-      ].map((p, i) => <FloatingDiamond key={i} {...p} />)}
-
-      {/* Background scanline effect */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.02]"
-        style={{
-          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(68,223,255,0.5) 2px, rgba(68,223,255,0.5) 4px)',
-          backgroundSize: '100% 4px',
-        }}
-      />
-
-      <div className="container-custom relative z-10">
-        <SectionTitle
-          color="#44DFFF"
-          sub="A curated selection of projects — each one crafted like rare Minecraft drops."
-        >
-          My Inventory
-        </SectionTitle>
-
-        {/* 3D Card grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {projects.map((project, i) => (
-            <ProjectCard3D
-              key={project.id}
-              project={project}
-              index={i}
-              onClick={setSelectedProject}
-            />
-          ))}
+      <div className="container-custom relative z-10 max-w-5xl">
+        {/* Minimal Header */}
+        <div className="mb-12">
+          <span className="font-pixel text-sm sm:text-base tracking-wider text-secondary">
+            ▶ My Inventory
+          </span>
+          <h2 className="font-mc text-white mt-3" style={{ fontSize: 'clamp(16px, 2.8vw, 30px)' }}>
+            Excavated <span className="text-primary">Work</span>
+          </h2>
+          <p className="text-white/45 text-sm font-body mt-3 max-w-md">
+            Four builds layered by cave depth — select a project for a live preview.
+          </p>
         </div>
 
-        {/* View all — animated entrance */}
-        <motion.div
-          className="text-center mt-14"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.5, duration: 0.6 }}
-        >
-          <motion.button
-            className="btn-mc btn-mc-diamond font-pixel text-[10px] px-8 py-3.5 inline-flex items-center gap-2"
-            onClick={() => window.open('#', '_blank')}
-            whileHover={{ scale: 1.04, y: -2 }}
-            whileTap={{ scale: 0.97, y: 1 }}
-          >
-            <span>▶ View All on Behance</span>
-            <motion.span
-              animate={{ x: [0, 4, 0] }}
-              transition={{ duration: 1.2, repeat: Infinity }}
-            >↗</motion.span>
-          </motion.button>
-        </motion.div>
+        {/* Minimal Split Stage: Descending Strata + Focused Live Preview */}
+        <div className="grid lg:grid-cols-[0.95fr_1.25fr] gap-8 items-stretch">
+          {/* Left: Descending Cave Depth Rows */}
+          <div className="flex flex-col justify-between">
+            <div className="space-y-2 relative">
+              <div
+                className="hidden sm:block absolute left-[29px] top-6 bottom-6 w-px pointer-events-none"
+                style={{ background: 'linear-gradient(180deg, rgba(92,219,111,0.35), rgba(68,223,255,0.35), rgba(255,172,28,0.35), rgba(255,68,68,0.35))' }}
+              />
+              {projects.map((project) => {
+                const isActive = project.id === active.id;
+                const pAccent  = project.mcAccent;
+
+                return (
+                  <button
+                    key={project.id}
+                    type="button"
+                    onClick={() => setActiveId(project.id)}
+                    onMouseEnter={() => setActiveId(project.id)}
+                    aria-pressed={isActive}
+                    className="w-full text-left px-3.5 py-4 flex items-center gap-4 transition-all duration-200 relative"
+                    style={{
+                      background:   isActive ? '#12141b' : 'transparent',
+                      borderLeft:   `2px solid ${isActive ? pAccent : 'transparent'}`,
+                      borderTop:    `1px solid ${isActive ? 'rgba(255,255,255,0.08)' : 'transparent'}`,
+                      borderRight:  `1px solid ${isActive ? 'rgba(255,255,255,0.08)' : 'transparent'}`,
+                      borderBottom: `1px solid ${isActive ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.04)'}`,
+                    }}
+                  >
+                    <div
+                      className="w-8 h-8 flex items-center justify-center shrink-0 transition-transform duration-200"
+                      style={{
+                        background: '#161820',
+                        border:     `1px solid ${isActive ? pAccent : 'rgba(255,255,255,0.12)'}`,
+                        transform:  isActive ? 'scale(1.06)' : 'scale(1)',
+                      }}
+                    >
+                      <PixelOreBlockIcon type={project.mcIcon} size={18} />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className="font-mc text-[11px] sm:text-xs truncate transition-colors"
+                          style={{ color: isActive ? pAccent : 'rgba(255,255,255,0.78)' }}
+                        >
+                          {project.title}
+                        </span>
+                        <span className="font-pixel text-xs text-white/45 shrink-0">
+                          {project.mcDepth}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 mt-1">
+                        <p className="font-pixel text-xs text-white/50 truncate">
+                          {project.subtitle}
+                        </p>
+                        {project.status === 'Ongoing' ? (
+                          <span
+                            className="font-pixel text-[11px] px-1.5 py-0.5 shrink-0"
+                            style={{
+                              color:      pAccent,
+                              background: `${pAccent}16`,
+                              border:     `1px solid ${pAccent}44`,
+                            }}
+                          >
+                            Ongoing
+                          </span>
+                        ) : (
+                          <span
+                            className="font-pixel text-[11px] px-1.5 py-0.5 shrink-0"
+                            style={{
+                              color:      pAccent,
+                              background: `${pAccent}12`,
+                              border:     `1px solid ${pAccent}33`,
+                            }}
+                          >
+                            Live
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="pt-6 mt-4 border-t border-white/5 flex items-center justify-between">
+              <span className="font-pixel text-xs text-white/35">
+                BEDROCK · 4 / 4 PROJECTS
+              </span>
+              <a
+                href="https://github.com/tanishka019"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-pixel text-sm text-primary hover:underline"
+              >
+                GitHub Profile <FiArrowUpRight size={14} />
+              </a>
+            </div>
+          </div>
+
+          {/* Right: Single Clean Preview Window */}
+          <AnimatePresence mode="wait">
+            <motion.article
+              key={active.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+              className="flex flex-col overflow-hidden"
+              style={{
+                background: '#101217',
+                border:     `1px solid ${accent}44`,
+                boxShadow:  'inset -3px -3px 0 rgba(0,0,0,0.75), inset 3px 3px 0 rgba(255,255,255,0.03)',
+              }}
+            >
+              {/* Minimal Browser / Cavern Top Bar */}
+              <div className="px-3 sm:px-3.5 py-2.5 bg-[#0a0c10] border-b border-white/10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <div className="hidden sm:flex gap-1.5 shrink-0">
+                    <span className="w-2 h-2 bg-white/15" />
+                    <span className="w-2 h-2 bg-white/15" />
+                    <span className="w-2 h-2" style={{ background: accent }} />
+                  </div>
+                  <div className="flex items-center gap-1.5 min-w-0 px-2.5 py-0.5 bg-[#13161d] border border-white/10 max-w-full">
+                    <FiGlobe size={11} style={{ color: accent }} className="shrink-0" />
+                    <span className="font-pixel text-xs text-white/75 truncate">
+                      {active.liveUrl
+                        ? active.liveUrl.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+                        : `${active.mcDepth} · ${active.mcBiome}`}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {active.embeddable && (
+                    <button
+                      type="button"
+                      onClick={() => setShowLiveEmbed((prev) => !prev)}
+                      className="inline-flex items-center gap-1 font-pixel text-xs px-2 py-0.5 border transition-colors"
+                      style={{
+                        borderColor: showLiveEmbed ? `${accent}66` : 'rgba(255,255,255,0.15)',
+                        color:       showLiveEmbed ? accent : 'rgba(255,255,255,0.6)',
+                        background:  showLiveEmbed ? `${accent}14` : 'transparent',
+                      }}
+                      title="Switch between live interactive iframe and static preview"
+                    >
+                      <FiMonitor size={11} />
+                      {showLiveEmbed ? 'Interactive' : 'Snapshot'}
+                    </button>
+                  )}
+
+                  {active.liveUrl && (
+                    <a
+                      href={active.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-pixel text-xs px-2 py-0.5 border border-white/15 text-white/75 hover:text-white hover:border-primary transition-colors"
+                    >
+                      Open <FiArrowUpRight size={11} />
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              {/* Website Live Preview / Cavern Stage */}
+              <WebsitePreviewStage
+                project={active}
+                showLiveEmbed={showLiveEmbed}
+                onOpenModal={() => setSelectedProject(active)}
+              />
+
+              {/* Clean Details */}
+              <div className="p-5 sm:p-6 flex-1 flex flex-col">
+                <p className="font-pixel text-xs text-white/50 tracking-wider mb-2">
+                  {active.tags.join('  ·  ')}
+                </p>
+
+                <p className="text-white/75 text-sm leading-relaxed font-body mb-5">
+                  {active.description}
+                </p>
+
+                <div className="mt-auto pt-4 border-t border-white/8 flex items-center justify-between gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(active)}
+                    className="inline-flex items-center gap-2 font-pixel text-sm tracking-wide transition-opacity hover:opacity-80"
+                    style={{ color: accent }}
+                  >
+                    Inspect Case Study <FiArrowRight size={14} />
+                  </button>
+
+                  <div className="flex items-center gap-4">
+                    {active.liveUrl && (
+                      <a
+                        href={active.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-pixel text-xs text-white/80 hover:text-white transition-colors"
+                      >
+                        Live <FiArrowUpRight size={12} />
+                      </a>
+                    )}
+                    <a
+                      href={active.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-pixel text-xs text-white/65 hover:text-white transition-colors"
+                    >
+                      GitHub <FiArrowUpRight size={12} />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </motion.article>
+          </AnimatePresence>
+        </div>
       </div>
 
-      {/* Project modal */}
+      {/* Case Study Modal */}
       <AnimatePresence>
         {selectedProject && (
           <ProjectModal

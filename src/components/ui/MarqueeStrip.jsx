@@ -1,8 +1,6 @@
 // src/components/ui/MarqueeStrip.jsx
 // A horizontally scrolling ticker that moves continuously.
-// Speed is amplified as the user scrolls — so it reacts to scroll velocity.
 import { useRef, useEffect } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 
 const DEFAULT_WORDS = [
   '⛏ CRAFT', '🌿 BUILD', '💎 DESIGN', '🌍 EXPLORE',
@@ -26,35 +24,49 @@ export default function MarqueeStrip({
     const track = trackRef.current;
     if (!track) return;
 
-    const tick = () => {
-      xRef.current += dir * (speed / 60);
-      const half = track.scrollWidth / 2;
-      if (Math.abs(xRef.current) >= half) xRef.current = 0;
-      track.style.transform = `translateX(${xRef.current}px)`;
+    const getHalf = () => track.scrollWidth / 2;
+    let half = getHalf();
+    xRef.current = dir === 1 ? -half : 0;
+    let lastTime = performance.now();
+
+    const tick = (now) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      half = getHalf();
+
+      if (half > 0) {
+        xRef.current += dir * speed * dt;
+        if (dir === -1 && xRef.current <= -half) {
+          xRef.current += half;
+        } else if (dir === 1 && xRef.current >= 0) {
+          xRef.current -= half;
+        }
+        track.style.transform = `translate3d(${xRef.current}px, 0, 0)`;
+      }
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
   }, [speed, dir]);
 
-  // Duplicate words so it loops seamlessly
-  const doubled = [...words, ...words, ...words];
+  // Four copies so each half (2 copies) exceeds viewport width and loops seamlessly
+  const items = [...words, ...words, ...words, ...words];
 
   return (
     <div
-      className="w-full overflow-hidden py-3 relative"
+      className="w-full overflow-hidden py-3.5 relative select-none"
       style={{
         background: bg,
         borderTop:    `1px solid ${border}`,
         borderBottom: `1px solid ${border}`,
       }}
     >
-      <div ref={trackRef} className="flex gap-0 will-change-transform">
-        {doubled.map((word, i) => (
+      <div ref={trackRef} className="flex w-max will-change-transform">
+        {items.map((word, i) => (
           <span
             key={i}
-            className="font-pixel text-xs whitespace-nowrap px-6 py-0.5 shrink-0"
-            style={{ color, opacity: i % 2 === 0 ? 0.9 : 0.45 }}
+            className="font-pixel text-sm sm:text-base tracking-wider whitespace-nowrap px-7 py-0.5 shrink-0 inline-flex items-center"
+            style={{ color, opacity: i % 2 === 0 ? 0.95 : 0.72 }}
           >
             {word}
           </span>

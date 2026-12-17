@@ -7,9 +7,15 @@ export default function CursorFollower() {
   const dotRef = useRef(null);
   const [isHovering, setIsHovering] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
+  const [isVisible, setIsVisible]   = useState(false);
+  const [isTouchDevice]             = useState(() =>
+    typeof window !== 'undefined' &&
+    (window.matchMedia('(pointer: coarse)').matches ||
+      /Mobi|Android/i.test(navigator.userAgent))
+  );
 
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
+  const rawX = useMotionValue(-100);
+  const rawY = useMotionValue(-100);
 
   const cursorX = useSpring(rawX, { stiffness: 120, damping: 24, mass: 0.5 });
   const cursorY = useSpring(rawY, { stiffness: 120, damping: 24, mass: 0.5 });
@@ -18,7 +24,10 @@ export default function CursorFollower() {
   const dotY = useSpring(rawY, { stiffness: 600, damping: 30, mass: 0.3 });
 
   useEffect(() => {
+    if (isTouchDevice) return;
+
     const move = (e) => {
+      setIsVisible(true);
       rawX.set(e.clientX);
       rawY.set(e.clientY);
     };
@@ -48,11 +57,9 @@ export default function CursorFollower() {
       window.removeEventListener('mousedown', down);
       window.removeEventListener('mouseup', up);
     };
-  }, [rawX, rawY]);
+  }, [rawX, rawY, isTouchDevice]);
 
-  // Hide on mobile
-  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
-  if (isMobile) return null;
+  if (isTouchDevice || !isVisible) return null;
 
   return (
     <>

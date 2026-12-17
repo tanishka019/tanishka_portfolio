@@ -195,9 +195,8 @@ export function PaintReveal({
     }
   }, [startFade, startAutoReveal, onCursorPos]);
 
-  /* ── Touch handlers ──────────────────────────────────── */
+  /* ── Touch handlers (allow vertical page scroll via touch-pan-y) ── */
   const handleTouchStart = useCallback((e) => {
-    e.preventDefault();
     insideRef.current = true;
     isDraggingRef.current = true;
     if (autoRafRef.current) { cancelAnimationFrame(autoRafRef.current); autoRafRef.current = null; }
@@ -208,7 +207,6 @@ export function PaintReveal({
   }, [paintAt, onCursorPos]);
 
   const handleTouchMove = useCallback((e) => {
-    e.preventDefault();
     if (!isDraggingRef.current) return;
     const pos = getPosFromTouch(e);
     if (!pos) return;
@@ -239,7 +237,7 @@ export function PaintReveal({
   }, [startAutoReveal]);
 
   return (
-    <div ref={containerRef} className="absolute inset-0 overflow-hidden cursor-none">
+    <div ref={containerRef} className="absolute inset-0 overflow-hidden md:cursor-none">
 
       {/* Layer 1 — base image, always visible */}
       <img
@@ -253,7 +251,7 @@ export function PaintReveal({
       {/* Layer 2 — canvas: painted reveal image composited over base */}
       <canvas
         ref={displayCanvasRef}
-        className="absolute inset-0 w-full h-full touch-none"
+        className="absolute inset-0 w-full h-full touch-pan-y"
         onMouseMove={handleMouseMove}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}

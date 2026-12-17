@@ -52,12 +52,14 @@ export const CardContainer = ({ children, className, containerClassName }) => {
   );
 };
 
-export const CardBody = ({ children, className }) => (
+export const CardBody = ({ children, className, style, ...rest }) => (
   <div
     className={cn(
       '[transform-style:preserve-3d] [&>*]:[transform-style:preserve-3d]',
       className,
     )}
+    style={style}
+    {...rest}
   >
     {children}
   </div>

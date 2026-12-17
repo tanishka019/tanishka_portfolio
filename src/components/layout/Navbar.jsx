@@ -39,7 +39,7 @@ export default function Navbar() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
         className={`fixed top-0 left-0 right-0 z-[500] transition-all duration-500 ${
           scrolled
-            ? 'py-3 glass border-b border-white/5 shadow-glass'
+            ? 'py-3 bg-[#0c0c0c]/85 backdrop-blur-xl border-b border-white/10 shadow-glass'
             : 'py-5 bg-transparent'
         }`}
         role="banner"
@@ -117,7 +117,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-x-0 top-[72px] z-[499] glass-strong border-b border-white/8 p-6 md:hidden"
+            className={`fixed inset-x-0 ${scrolled ? 'top-[56px]' : 'top-[68px]'} z-[499] bg-[#0c0c0c]/95 backdrop-blur-xl border-b border-white/10 p-6 md:hidden`}
           >
             <nav className="flex flex-col gap-2" aria-label="Mobile navigation">
               {links.map((link, i) => (
@@ -134,10 +134,24 @@ export default function Navbar() {
                 </motion.a>
               ))}
               <div className="mt-4 flex gap-3">
-                <Button variant="secondary" size="sm" className="flex-1" href="#contact">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="flex-1"
+                  href="#contact"
+                  onClick={(e) => handleNavClick(e, '#contact')}
+                >
                   Hire Me
                 </Button>
-                <Button variant="primary" size="sm" className="flex-1" href="/resume.pdf" target="_blank">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="flex-1"
+                  href="/resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMenuOpen(false)}
+                >
                   Resume ↗
                 </Button>
               </div>

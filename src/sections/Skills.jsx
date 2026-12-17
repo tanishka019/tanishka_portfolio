@@ -66,7 +66,7 @@ function SkillCard({ skill, index }) {
       whileHover={{ y: -4, transition: { duration: 0.2 } }}
     >
       <motion.div
-        className="relative p-5 group h-full flex flex-col"
+        className="relative p-4 sm:p-5 group h-full flex flex-col"
         style={{
           background: '#0f0f0f',
           border:     `2px solid ${accent}28`,
@@ -182,7 +182,7 @@ export default function Skills() {
 
         {/* ── Header ─────────────────────────────────────── */}
         <ScrollReveal variant="flipUp" className="text-center mb-12">
-          <span className="font-pixel text-xs" style={{ color: '#5CDB6F' }}>
+          <span className="font-pixel text-sm sm:text-base tracking-wider" style={{ color: '#5CDB6F' }}>
             ▶ Tech Stack
           </span>
           <h2 className="font-mc mt-4 text-white" style={{ fontSize: 'clamp(16px, 3vw, 34px)' }}>
@@ -248,7 +248,7 @@ export default function Skills() {
         {/* ── XP legend ────────────────────────────────── */}
         <ScrollReveal variant="fadeUp" delay={0.2} className="mt-10 flex justify-center">
           <div
-            className="inline-flex items-center gap-6 px-6 py-3"
+            className="inline-flex flex-wrap justify-center items-center gap-x-5 gap-y-2 px-4 sm:px-6 py-3 max-w-full"
             style={{
               background: 'rgba(0,0,0,0.3)',
               border:     '1px solid rgba(255,255,255,0.07)',
